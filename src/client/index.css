@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: radial-gradient(circle at top right, #fff3e6 0%, #faf8f5 38%, #f4f2ee 100%);
+  min-height: 100vh;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}
+
+.chat-markdown p {
+  margin-bottom: 0.45rem;
+}
+.chat-markdown p:last-child {
+  margin-bottom: 0;
+}
+.chat-markdown ul {
+  margin: 0.35rem 0 0.5rem 1.1rem;
+  list-style: disc;
+}
+.chat-markdown li {
+  margin-bottom: 0.2rem;
+}
+.chat-markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  background: rgba(249, 115, 22, 0.1);
+  color: #c2410c;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+}
+.chat-markdown blockquote {
+  border-left: 3px solid #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0 0.45rem 0.45rem 0;
+  margin: 0.45rem 0;
+  font-size: 0.88em;
+}
