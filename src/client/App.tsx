@@ -356,6 +356,7 @@ export default function App() {
                     tool_trace: payload.tool_trace || collectedTraces,
                     pending_confirmation_id: payload.pending_confirmation_id,
                     requires_high_value_confirm: payload.requires_high_value_confirm,
+                    options: payload.options,
                   },
                 ]);
                 if (payload.cart) setCart(payload.cart);
@@ -805,7 +806,51 @@ export default function App() {
                       {m.role === 'user' ? (
                         <div className="whitespace-pre-wrap">{m.content}</div>
                       ) : (
-                        <MarkdownText content={m.content} />
+                        <>
+                          <MarkdownText content={m.content} />
+                          {m.options && m.options.length > 0 && (
+                            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {m.options.map((opt) => (
+                                <button
+                                  key={`${opt.restaurant_id}-${opt.dish_id}`}
+                                  type="button"
+                                  disabled={streaming}
+                                  onClick={() =>
+                                    void sendMessage(
+                                      `Add ${opt.quantity}x ${opt.dish_name} (${opt.dish_id}) from ${opt.restaurant_name} (${opt.restaurant_id}) to my cart`
+                                    )
+                                  }
+                                  className="text-left rounded-xl bg-white border border-zinc-200 hover:border-orange-400 hover:bg-orange-50/50 transition p-3 shadow-2xs cursor-pointer disabled:opacity-50"
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <div className="text-xs font-bold text-zinc-900 truncate">
+                                        {opt.index}. {opt.restaurant_name}
+                                      </div>
+                                      <div className="text-[11px] text-zinc-500 font-mono">
+                                        {opt.restaurant_id} · ★ {opt.rating} · ~{opt.eta_minutes}m
+                                      </div>
+                                    </div>
+                                    <span className="text-xs font-bold text-orange-600 shrink-0">
+                                      ₹{opt.price}
+                                    </span>
+                                  </div>
+                                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      <DietBadge vegType={opt.veg_type} jain={opt.jain_friendly} />
+                                      <span className="text-xs font-medium text-zinc-700 truncate">
+                                        {opt.dish_name}
+                                      </span>
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-orange-600 shrink-0">
+                                      Select →
+                                    </span>
+                                  </div>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>

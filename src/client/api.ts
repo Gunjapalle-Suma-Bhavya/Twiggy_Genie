@@ -113,6 +113,21 @@ export interface ToolTrace {
   duration_ms: number;
 }
 
+export interface RestaurantOption {
+  index: number;
+  dish_id: string;
+  dish_name: string;
+  restaurant_id: string;
+  restaurant_name: string;
+  price: number;
+  rating: number;
+  eta_minutes: number;
+  spice_level: number;
+  veg_type: string;
+  jain_friendly?: boolean;
+  quantity: number;
+}
+
 export interface ChatMessage {
   id?: number;
   role: 'user' | 'assistant';
@@ -120,6 +135,7 @@ export interface ChatMessage {
   tool_trace?: ToolTrace[];
   pending_confirmation_id?: string | null;
   requires_high_value_confirm?: boolean;
+  options?: RestaurantOption[];
   created_at?: string;
 }
 

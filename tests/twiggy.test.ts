@@ -338,21 +338,32 @@ test('Twiggy Genie full MCP & Guardrails integration suite', async (t) => {
         cart: { item_count: number; items: Array<{ quantity: number; allergens: string[]; veg_type: string }> };
         pending_confirmation_id: string | null;
         placed_order_id: string | null;
+        options?: Array<{ index: number; restaurant_id: string; dish_id: string; veg_type: string }>;
       };
     };
 
+    // Turn 1: shows safe restaurant options instead of silently picking one
     const t1 = await chat('order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian');
-    assert.ok(t1.pending_confirmation_id, 'Should preview and ask confirmation before ordering');
     assert.equal(t1.placed_order_id, null, 'Must never place order before confirmation');
-    assert.equal(t1.cart.items[0].veg_type, 'veg');
-    assert.ok(!t1.cart.items[0].allergens.includes('peanut'));
+    assert.ok(t1.options && t1.options.length > 0, 'Should present restaurant options for the user to choose');
+    assert.equal(t1.cart.item_count, 0, 'Cart should remain empty until user chooses a restaurant');
+    assert.ok(t1.options.every((o) => o.veg_type === 'veg'), 'All offered options must match veg diet');
 
-    const t2 = await chat('make it two');
-    assert.equal(t2.cart.items[0].quantity, 2);
-    assert.ok(t2.pending_confirmation_id);
+    // Turn 2: user selects option 1 -> adds to cart and generates preview confirmation
+    const t2 = await chat('1');
+    assert.ok(t2.pending_confirmation_id, 'Should preview and ask confirmation before ordering');
+    assert.equal(t2.placed_order_id, null, 'Must never place order before confirmation');
+    assert.equal(t2.cart.items[0].veg_type, 'veg');
+    assert.ok(!t2.cart.items[0].allergens.includes('peanut'));
 
-    const t3 = await chat('yes');
-    assert.ok(t3.placed_order_id, 'Should place order on explicit yes');
+    // Turn 3: multi-turn edit -> quantity 2
+    const t3 = await chat('make it two');
+    assert.equal(t3.cart.items[0].quantity, 2);
+    assert.ok(t3.pending_confirmation_id);
+
+    // Turn 4: explicit yes -> places order
+    const t4 = await chat('yes');
+    assert.ok(t4.placed_order_id, 'Should place order on explicit yes');
   });
 
   await t.test('Bonus: Group order enforces combined allergen guardrail', async () => {
